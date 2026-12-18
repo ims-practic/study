@@ -48,11 +48,9 @@ DeclarativeBase необходим без него не получиться с�
 значения поля из python типа преобразуются в sql автоматически при внесении их в таблицу.
 11) default устанавливает дефолтное значение по умолчанию.
 
-
 Если необходимо указать что, поле должно быть заполненным, что его значение к примеру email должно быть уникальным то, можно использовать следующие параметры:
 1) nullable определяет может ли поле быть пустым или нет, по умолчанию True.
 2) unique задает уникальность значение в таблице, то есть в таблице не может быть 2 идентичных записи.
-
 
 После создания таблицы нам необходимо подключится к нашей базе данных.
 Для этого нам потребуется создать асинхронный движок с путем к базе данных и опционально можно прописать параметры для пула соединений
@@ -81,16 +79,13 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 engine = create_async_engine(DATABASE_URL, echo=True)
 
-
 async def create_tables() -> None:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
-
 async def drop_tables() -> None:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
-
 
 asyncio.run(create_tables())
 
@@ -126,11 +121,9 @@ async def get_session():
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-
 async def get_db() -> AsyncSession:
     async with AsyncSessionLocal() as session:
         yield session
-
 
 @app.get("/users/{user_id}")
 async def get_user(user_id: int, db: AsyncSession = Depends(get_db)):
@@ -161,7 +154,6 @@ session.get() — самый эффективный способ получит�
 # Для сложных запросов используется select() из sqlalchemy:
 
 from sqlalchemy import select
-
 
 async def get_users(skip: int = 0, limit: int = 100) -> list[User]:
     async with AsyncSessionLocal() as session:
@@ -206,7 +198,6 @@ async def deactivate_users(user_ids: list[int]) -> None:
 # Удаление записи
 from sqlalchemy import delete
 
-
 async def delete_user(user_id: int) -> bool:
     async with AsyncSessionLocal() as session:
         user = await session.get(User, user_id)
@@ -223,7 +214,6 @@ async def delete_user(user_id: int) -> bool:
 
 from sqlalchemy.orm import selectinload, joinedload
 
-
 async def get_user_with_posts(user_id: int) -> User | None:
     async with AsyncSessionLocal() as session:
         result = await session.execute(
@@ -232,7 +222,6 @@ async def get_user_with_posts(user_id: int) -> User | None:
             .where(User.id == user_id)
         )
         return result.scalar_one_or_none()
-
 
 async def get_posts_with_authors() -> list[Post]:
     async with AsyncSessionLocal() as session:
@@ -267,7 +256,6 @@ AsyncIO позволяет выполнять независимые запро�
 
 import asyncio
 
-
 async def get_dashboard_data(user_id: int) -> dict:
     async with AsyncSessionLocal() as session:
         user_query = session.execute(
@@ -299,7 +287,6 @@ async def shutdown():
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
@@ -308,7 +295,6 @@ async def lifespan(app: FastAPI):
     yield
     # Shutdown
     await engine.dispose()
-
 
 app = FastAPI(lifespan=lifespan)
 
@@ -334,7 +320,6 @@ user = result.scalar_one()
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update, delete
 from sqlalchemy.orm import selectinload
-
 
 class UserRepository:
     def __init__(self, session: AsyncSession):
@@ -378,7 +363,6 @@ class UserRepository:
         await self.session.delete(user)
         return True
 
-
 # Использование
 async def example():
     async with AsyncSessionLocal() as session:
@@ -396,3 +380,4 @@ SQLAlchemy 2.0 async предоставляет мощный инструмен�
 Устанавливайте expire_on_commit=False для AsyncSession
 Паттерн репозитория помогает организовать код и упрощает тестирование
 Закрывайте движок через engine.dispose() при остановке приложения
+
